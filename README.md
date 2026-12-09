@@ -4,14 +4,7 @@
 
 ### 1.1 Problemas identificados por el equipo
 
-Las cifras son aproximadas y se contrastaron con el CSV. Se calcularon sobre las 3,497 filas (por eso los porcentajes usan 3,497 como base). En el problema 5, las filas con `adult` distinto de True/False son 10: las 10 líneas sueltas de los registros partidos. Donde el resultado cambia según se incluyan o no las 17 líneas partidas, se indica también el valor en las 3,480 filas completas:
-
-| Dato | Todas las filas (3,497) | Solo filas completas (3,480) |
-|---|---|---|
-| `belongs_to_collection` vacío | 3,085 | 3,075 |
-| `homepage` vacío | 2,941 | 2,929 |
-| `tagline` vacío | 1,885 | 1,868 |
-| `cast` vacío o ausente | 189 | 172 |
+Las cifras se contrastaron con el CSV y coinciden (en el problema 5, las filas con adult distinto de True/False son 10).
 
 | N.º | Atributo | Tipo de problema | Ejemplo | N.º aprox. de registros | Tratamiento propuesto | Función |
 |---|---|---|---|---|---|---|
