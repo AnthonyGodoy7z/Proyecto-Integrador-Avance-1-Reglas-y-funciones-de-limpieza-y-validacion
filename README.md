@@ -276,4 +276,16 @@ normalizarRatings(ratings110447)        // Right(List(4.0, 3.5))
 normalizarRatings(ratingsObjeto100183)  // Right(List(3.0))
 normalizarRatings("")                   // Left("ratings vacío o cortado")
 
+// Either: una fila válida tiene todas las columnas y un id numérico (columna 6).
+// Detecta los registros partidos en dos líneas (desplazamiento de columnas).
+def validarFila(campos: List[String], columnas: Int): Either[String, List[String]] =
+  for {
+    _ <- Either.cond(campos.length == columnas, (),
+           s"fila con ${campos.length} columnas, se esperaban $columnas")
+    _ <- validarId(campos.lift(5).getOrElse(""))
+  } yield campos.map(limpiarEspacios)
+
+validarFila(filaValida173341, 28).map(_.length)  // Right(28)
+validarFila(filaPartida108869, 28)               // Left("fila con 19 columnas, se esperaban 28")
+
 ```
