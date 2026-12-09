@@ -288,4 +288,10 @@ def validarFila(campos: List[String], columnas: Int): Either[String, List[String
 validarFila(filaValida173341, 28).map(_.length)  // Right(28)
 validarFila(filaPartida108869, 28)               // Left("fila con 19 columnas, se esperaban 28")
 
-```
+// Option: belongs_to_collection, homepage y tagline; "", "[]" o "None" significa sin dato
+def textoOpcional(texto: String): Option[String] =
+  Some(limpiarEspacios(texto)).filterNot(valor => Set("", "[]", "None").contains(valor))
+
+textoOpcional(homepage100)    // Some("http://www.universalstudiosentertainment.com/lock-stock")
+textoOpcional(celdaVacia100)   // None
+````
