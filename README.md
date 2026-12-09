@@ -52,69 +52,83 @@ Ids de ejemplo verificados contra el CSV.
 | `Try` | `parsearFecha`, `extraerNombres`, `extraerPersonas` |
 | Columnas JSON | `estructuraCompleta`, `extraerNombres`, `normalizarRatings`, `aplanarRatings`, `extraerPersonas` |
 
-### Reglas de limpieza
+## 3. Pruebas
+
+Cada función tiene una entrada válida y una inválida, justo debajo de su definición. Las entradas son celdas copiadas de `pi_movies_complete.csv` (el id de la película va en el nombre de cada valor), sin valores inventados. El único `null` viene del ejemplo del profesor, porque el CSV no tiene celdas nulas. El resultado de cada llamada está en el comentario de la misma línea y se obtuvo ejecutando el código.
+
+### `PruebasReglas.sc`
+
 ```scala
 import java.time.LocalDate
 import scala.util.{Failure, Success, Try}
 
 // =============================================================================
-// FUNCIONES DE LIMPIEZA Y VALIDACIÓN
+// DATOS REALES DEL CSV (entradas de los ejemplos)
 // =============================================================================
-
-// ---------------------------------------------------------------------------
-// R1. Todas las columnas: espacios de relleno
-// ---------------------------------------------------------------------------
-def limpiarEspacios(texto: String): String =
-  Option(texto).map(_.trim).getOrElse("")
-
-// ---------------------------------------------------------------------------
-// R2. id: debe ser numérico (Either)
-// ---------------------------------------------------------------------------
-def validarId(id: String): Either[String, Long] = {
-  val limpio = limpiarEspacios(id)
-  if (limpio.isEmpty) Left("id vacío")
-  else if (!limpio.forall(_.isDigit)) Left(s"id no numérico: '${limpio.take(30)}'")
-  else limpio.toLongOption.toRight("id demasiado grande")
-}
-
-// ---------------------------------------------------------------------------
-// R3. id repetidos: conserva solo la primera aparición de cada id
-// ---------------------------------------------------------------------------
-def eliminarDuplicados[A](filas: List[A])(idDe: A => String): List[A] =
-  filas
-    .foldLeft((List.empty[A], Set.empty[String])) { case ((acumuladas, vistos), fila) =>
-      val id = limpiarEspacios(idDe(fila))
-      if (vistos.contains(id)) (acumuladas, vistos)
-      else (fila :: acumuladas, vistos + id)
-    }
-    ._1
-    .reverse
-
-// ---------------------------------------------------------------------------
-// R4. budget / revenue: 0, vacío o menor a 1000 significa dato faltante (Option)
-// ---------------------------------------------------------------------------
-def limpiarMonto(texto: String): Option[Long] =
-  limpiarEspacios(texto).toLongOption.filter(_ >= 1000L)
-
-// ---------------------------------------------------------------------------
-// R5. runtime: 0 = faltante, y rango válido de 1 a 300 minutos (Either)
-// ---------------------------------------------------------------------------
-def validarRuntime(texto: String): Either[String, Int] =
-  limpiarEspacios(texto).toIntOption match {
-    case None                  => Left(s"runtime vacío o no numérico: '${limpiarEspacios(texto)}'")
-    case Some(0)               => Left("runtime 0 (dato faltante)")
-    case Some(m) if m < 0      => Left(s"runtime negativo: $m")
-    case Some(m) if m > 300    => Left(s"runtime fuera de rango (máx. 300): $m")
-    case Some(m)               => Right(m)
-  }
-
-// ---------------------------------------------------------------------------
-// R6. vote_average: si no hay votos, el 0 no es una calificación real (Option)
-// ---------------------------------------------------------------------------
-def limpiarPromedioVotos(promedio: String, cantidadVotos: String): Option[Double] =
-  for {
-    n <- limpiarEspacios(cantidadVotos).toIntOption if n > 0
-    p <- limpiarEspacios(promedio).toDoubleOption if p >= 0.0 && p <= 10.0
-  } yield p
+// Celdas copiadas tal cual del CSV (el id de la película va en el nombre).
+val tituloRelleno100 = """Lock, Stock and Two Smoking Barrels                                     """
+val celdaVacia100 = """                                                                                                                                                               """
+val homepage100 = """http://www.universalstudiosentertainment.com/lock-stock"""
+val idPartido108869 = """1963-07-31"""
+val adultPartido108869 = """It turns out that Julian pulled off a real estate scam and took off with the money. Carrie is obsessed with her brother. Her jealousy of Lily pushes her to discover the shady land deal for herself and she does everything she can to wreck their marriage."""
+val overview100 = """A card sharp and his unwillingly-enlisted friends need to make a lot of cash quick after losing a sketchy poker match. To do this they decide to pull a heist on a small-time gang who happen to be operating out of the flat next door."""
+val overviewCortado100272 = """Lonely pensioner, Harold Gimble, has become the first man to suffer from a new neurological disease that is slowly turning him into a zombie-like state. Harold’s hermit-like existence is shaken up when a vivacious nurse, Penny Rudge, is sent along to alleviate his stiffness. Her ‘special’ massage techniques work a treat on Harold and they become close friends.  Harold agrees to trial a possible cure for the disease at a private institute, and the initial results are excellent. But the following day he’s in an even worse state than before, and after Penny accidentally overhears the doctor’s dire prognosis for Harold she decides to sneak him away the next morning.  Word soon gets out, and before long a small group of bloodthirsty thugs are"""
+val generos100 = """[{'id': 35, 'name': 'Comedy'}, {'id': 80, 'name': 'Crime'}]"""
+val generosCortado100089 = """[{'id': 12, 'name': 'Adventure'}, {'id': 27, 'name': 'Horror'}, {'id': 28, 'name': 'Action'}, {'id': 53, 'name': 'Thriller'}, {'id': 878, 'name': 'Science Fiction'}"""
+val idiomasCortado105833 = """[{'iso_639_1': 'pt', 'name': 'Português'}, {'iso_639_1': 'en', 'name': 'English'}, {'iso_639_1': 'ja', 'name': '日本語'}, {'iso_639_1': 'es', 'name': 'Español'}, {'"""
+val ratings110447 = """[{"userId":741,"rating":4.0,"timestamp":1397236262},{"userId":45811,"rating":3.5,"timestamp":1455251735}]"""
+val ratingsObjeto100183 = """{"userId":47253,"rating":3.0,"timestamp":1377982568}"""
+val cast173433 = """[{'cast_id': 1, 'character': '', 'credit_id': '52fe4d32c3a36847f82540a1', 'gender': 0, 'id': 1156681, 'name': 'Jack Beers', 'order': 0, 'profile_path': None}]"""
+val filaValida173341 = List(
+  """False""",
+  """""",
+  """0""",
+  """[]""",
+  """""",
+  """173341""",
+  """tt0079763""",
+  """en""",
+  """Punk in London""",
+  """A contemporary documentary covering the Great British punk rock explosion of 1977.""",
+  """0.118539""",
+  """/qPsfqJfBemO7W2f2sX91TuqRob6.jpg""",
+  """[]""",
+  """[]""",
+  """1977-12-02""",
+  """0""",
+  """111""",
+  """[]""",
+  """Released""",
+  """""",
+  """Punk in London""",
+  """False""",
+  """7.5""",
+  """2""",
+  """[]""",
+  """[]""",
+  """[]""",
+  """[{"userId":248894,"rating":3.5,"timestamp":1498503193},{"userId":48706,"rating":2.0,"timestamp":1495995491}]"""
+)
+val filaPartida108869 = List(
+  """It turns out that Julian pulled off a real estate scam and took off with the money. Carrie is obsessed with her brother. Her jealousy of Lily pushes her to discover the shady land deal for herself and she does everything she can to wreck their marriage.""",
+  """0.925414""",
+  """/tZHAOsHoE8GymqT7FF1yA29NYiS.jpg""",
+  """[{'name': 'The Mirisch Corporation', 'id': 219}, {'name': 'Meadway-Claude Productions Company', 'id': 13993}]""",
+  """[{'iso_3166_1': 'US', 'name': 'United States of America'}]""",
+  """1963-07-31""",
+  """0""",
+  """90""",
+  """[{'iso_639_1': 'en', 'name': 'English'}]""",
+  """Released""",
+  """Toys in the Attic Plays With Fire!""",
+  """Toys in the Attic""",
+  """False""",
+  """7.5""",
+  """2""",
+  """[]""",
+  """[{'cast_id': 4, 'character': 'Julian Berniers', 'credit_id': '52fe4aa5c3a36847f81da2df', 'gender': 2, 'id': 4299, 'name': 'Dean Martin', 'order': 0, 'profile_path': '/jSKT0dtqCaCFccga7bweuwYXQI8.jpg'}, {'cast_id': 5, 'character': 'Carrie Berniers', 'credit_id': '52fe4aa5c3a36847f81da2e3', 'gender': 1, 'id': 41283, 'name': 'Geraldine Page', 'order': 1, 'profile_path': '/zyGpaCsHZUJRUyFUJNlTQ6dBs6F.jpg'}, {'cast_id': 6, 'character': 'Lily Prine Berniers', 'credit_id': '52fe4aa5c3a36847f81da2e7', 'gender': 1, 'id': 21876, 'name': 'Yvette Mimieux', 'order': 2, 'profile_path': '/si2xHsf2wwHsT7OQXXm6AGrdDJ9.jpg'}, {'cast_id': 7, 'character': 'Anna Berniers', 'credit_id': '52fe4aa5c3a36847f81da2eb', 'gender': 1, 'id': 13325, 'name': 'Wendy Hiller', 'order': 3, 'profile_path': '/tJoIGdsqvjx01Cz3akTr7kaETa5.jpg'}, {'cast_id': 8, 'character': 'Albertine Prine', 'credit_id': '52fe4aa5c3a36847f81da2ef', 'gender': 1, 'id': 20124, 'name': 'Gene Tierney', 'order': 4, 'profile_path': '/vaIZ0zvgf9yru5etvxlDwkcpUdf.jpg'}, {'cast_id': 9, 'character': 'Charlotte Warkins', 'credit_id': '52fe4aa5c3a36847f81da2f3', 'gender': 1, 'id': 87039, 'name': 'Nan Martin', 'order': 5, 'profile_path': '/cN7wHsog96Vv3vihOplo4xYRxnH.jpg'}, {'cast_id': 10, 'character': 'Cyrus Warkins', 'credit_id': '52fe4aa5c3a36847f81da2f7', 'gender': 2, 'id': 3640, 'name': 'Larry Gates', 'order': 6, 'profile_path': '/ldSjOmthzI5gl1cgSXzUMSTsVEN.jpg'}, {'cast_id': 11, 'character': 'Henry Simpson', 'credit_id': '52fe4aa5c3a36847f81da2fb', 'gender': 2, 'id': 19217, 'name': 'Frank Silvera', 'order': 7, 'profile_path': '/d44sP5M05M1NGsLrtha0X1xs6LU.jpg'}, {'cast_id': 12, 'character': 'Gus, Handyman', 'credit_id': '52fe4aa5c3a36847f81da2ff', 'gender': 2, 'id': 140584, 'name': 'Charles Lampkin', 'order': 8, 'profile_path': None}]""",
+  """[{'credit_id': '55c76b9b92514105d200240b', 'department': 'Production', 'gender': 2, 'id': 1263, 'job': 'Casting', 'name': 'Lynn Stalmaster', 'profile_path': '/rhyzo2qgsGAXIpGTN5OabbZU95U.jpg'}, {'credit_id': '52fe4aa5c3a36847f81da2db', 'department': 'Writing', 'gender': 2, 'id': 3638, 'job': 'Writer', 'name': 'James Poe', 'profile_path': None}, {'credit_id': '52fe4aa5c3a36847f81da2cf', 'department': 'Directing', 'gender': 2, 'id': 9577, 'job': 'Director', 'name': 'George Roy Hill', 'profile_path': '/p2CQkWZo3AXFPQ9gussyEC3BEPh.jpg'}, {'credit_id': '55c76b7792514105cc0023a8', 'department': 'Camera', 'gender': 2, 'id': 14431, 'job': 'Director of Photography', 'name': 'Joseph F. Biroc', 'profile_path': None}, {'credit_id': '55c76b5492514105c60024ba', 'department': 'Production', 'gender': 2, 'id': 14523, 'job': 'Producer', 'name': 'Walter Mirisch', 'profile_path': '/vo1wXRoFhrD9qtarvvchZkcOKyX.jpg'}, {'credit_id': '55c76b66c3a3682496002509', 'department': 'Sound', 'gender': 2, 'id': 16748, 'job': 'Music', 'name': 'George Duning', 'profile_path': None}, {'credit_id': '55c76b89c3a368249600250d', 'department': 'Editing', 'gender': 2, 'id': 30259, 'job': 'Editor', 'name': 'Stuart Gilmore', 'profile_path': None}, {'credit_id': '52fe4aa5c3a36847f81da2d5', 'department': 'Writing', 'gender': 1, 'id': 85692, 'job': 'Theatre Play', 'name': 'Lillian Hellman', 'profile_path': None}]""",
+  """[{"userId":251197,"rating":1.0,"timestamp":1391675766},{"userId":128539,"rating":4.5,"timestamp":1452359571},{"userId":65876,"rating":1.0,"timestamp":1393122005}]"""
+)
 
 ```
