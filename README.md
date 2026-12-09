@@ -161,4 +161,24 @@ limpiarMonto(" 1350000 ")  // Some(1350000)
 limpiarMonto("0")          // None
 limpiarMonto("250")        // None
 
+// Either: runtime debe estar entre 1 y 300 minutos (0 significa dato faltante)
+def validarRuntime(texto: String): Either[String, Int] =
+  limpiarEspacios(texto).toIntOption
+    .toRight(s"runtime inválido: '${limpiarEspacios(texto)}'")
+    .filterOrElse(minutos => minutos >= 1 && minutos <= 300,
+      s"runtime fuera de rango (1 a 300): '${limpiarEspacios(texto)}'")
+
+validarRuntime("105")  // Right(105)
+validarRuntime("360")  // Left("runtime fuera de rango (1 a 300): '360'")
+validarRuntime("0")    // Left("runtime fuera de rango (1 a 300): '0'")
+
+// Option: vote_average solo vale si hay votos; sin votos el 0 es dato faltante
+def limpiarPromedioVotos(promedio: String, votos: String): Option[Double] =
+  limpiarEspacios(votos).toIntOption.filter(_ > 0)
+    .flatMap(_ => limpiarEspacios(promedio).toDoubleOption)
+    .filter(p => p >= 0.0 && p <= 10.0)
+
+limpiarPromedioVotos("7.5", "1671")  // Some(7.5)
+limpiarPromedioVotos("0", "0")       // None
+
 ```
