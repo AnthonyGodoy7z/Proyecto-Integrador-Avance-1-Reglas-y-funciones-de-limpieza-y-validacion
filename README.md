@@ -307,4 +307,26 @@ validarAdult("False")             // Right(false)
 validarAdult("True")              // Right(true)
 validarAdult(adultPartido108869)  // Left("adult inválido (columnas desplazadas): 'It turns out that Julian pulle'")
 
+// Either: ratings viola la 1FN; convierte 1 fila con N calificaciones en N filas
+case class Calificacion(idPelicula: Long, userId: Long, rating: Double, timestamp: Long)
+
+def aplanarRatings(idPelicula: String, json: String): Either[String, List[Calificacion]] =
+  for {
+    id <- validarId(idPelicula)
+    _  <- Either.cond(estructuraCompleta(json), (), "ratings vacío o cortado")
+  } yield {
+    val calificacion = "\"userId\":(\\d+),\"rating\":([0-9.]+),\"timestamp\":(\\d+)".r
+    calificacion.findAllMatchIn(json)
+      .map(m => Calificacion(id, m.group(1).toLong, m.group(2).toDouble, m.group(3).toLong))
+      .toList
+  }
+
+// flatMap: junta las calificaciones de todas las películas en una sola lista
+def aplanarTodas(filas: List[(String, String)]): List[Calificacion] =
+  filas.flatMap { case (id, json) => aplanarRatings(id, json).getOrElse(Nil) }
+
+aplanarRatings("110447", ratings110447)                        // Right(List(Calificacion(110447, 741, 4.0, 1397236262), Calificacion(110447, 45811, 3.5, 1455251735)))
+aplanarRatings("108869", "")                                   // Left("ratings vacío o cortado")
+aplanarTodas(List(("110447", ratings110447), ("108869", "")))  // List(Calificacion(110447, 741, 4.0, 1397236262), Calificacion(110447, 45811, 3.5, 1455251735))
+
 ```
