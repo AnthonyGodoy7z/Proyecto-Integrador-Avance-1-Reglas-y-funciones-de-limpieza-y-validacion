@@ -192,4 +192,20 @@ validarFecha("1998-03-05")  // Right(1998-03-05)
 validarFecha("05/03/1998")  // Left("Fecha inválida: '05/03/1998'")
 validarFecha("")            // Left("Fecha inválida: ''")
 
+// Either: imdb_id debe tener el formato tt + 7 u 8 dígitos
+def validarImdbId(texto: String): Either[String, String] = {
+  val id = limpiarEspacios(texto)
+  Either.cond(id.matches("tt\\d{7,8}"), id, s"imdb_id inválido: '$id'")
+}
+
+validarImdbId("tt0120735")  // Right("tt0120735")
+validarImdbId("")           // Left("imdb_id inválido: ''")
+
+// Option: original_language debe ser un código de 2 letras minúsculas
+def limpiarIdioma(texto: String): Option[String] =
+  Some(limpiarEspacios(texto)).filter(_.matches("[a-z]{2}"))
+
+limpiarIdioma("en")  // Some("en")
+limpiarIdioma("")    // None
+
 ```
