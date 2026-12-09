@@ -66,4 +66,15 @@ import scala.util.{Failure, Success, Try}
 // ---------------------------------------------------------------------------
 def limpiarEspacios(texto: String): String =
   Option(texto).map(_.trim).getOrElse("")
+
+// ---------------------------------------------------------------------------
+// R2. id: debe ser numérico (Either)
+// ---------------------------------------------------------------------------
+def validarId(id: String): Either[String, Long] = {
+  val limpio = limpiarEspacios(id)
+  if (limpio.isEmpty) Left("id vacío")
+  else if (!limpio.forall(_.isDigit)) Left(s"id no numérico: '${limpio.take(30)}'")
+  else limpio.toLongOption.toRight("id demasiado grande")
+}
+
 ```
