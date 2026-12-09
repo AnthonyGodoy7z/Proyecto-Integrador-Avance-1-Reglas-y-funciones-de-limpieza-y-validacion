@@ -127,4 +127,38 @@ val filaPartida108869 = List(
   """[{"userId":251197,"rating":1.0,"timestamp":1391675766},{"userId":128539,"rating":4.5,"timestamp":1452359571},{"userId":65876,"rating":1.0,"timestamp":1393122005}]"""
 )
 
+// =============================================================================
+// FUNCIONES DE LIMPIEZA Y VALIDACIÓN, CON SUS EJEMPLOS
+// =============================================================================
+
+// Option: quita los espacios de relleno; si el texto es null devuelve ""
+def limpiarEspacios(texto: String): String =
+  Option(texto).map(_.trim).getOrElse("")
+
+limpiarEspacios(tituloRelleno100)  // "Lock, Stock and Two Smoking Barrels"
+limpiarEspacios(celdaVacia100)     // ""
+
+// Either: el id debe ser un entero positivo; si no, conserva el motivo del error
+def validarId(texto: String): Either[String, Long] =
+  limpiarEspacios(texto).toLongOption.filter(_ > 0)
+    .toRight(s"id inválido: '${limpiarEspacios(texto).take(30)}'")
+
+validarId("100")            // Right(100)
+validarId(idPartido108869)  // Left("id inválido: '1963-07-31'")
+
+// Colecciones: conserva solo la primera fila de cada id repetido
+def eliminarDuplicados[A](filas: List[A])(idDe: A => String): List[A] =
+  filas.distinctBy(fila => limpiarEspacios(idDe(fila)))
+
+eliminarDuplicados(List(("102051", "Unicorn City"), ("100", "Lock, Stock and Two Smoking Barrels")))(_._1)  // List(("102051", "Unicorn City"), ("100", "Lock, Stock and Two Smoking Barrels"))
+eliminarDuplicados(List(("102051", "Unicorn City"), ("102051", "Unicorn City")))(_._1)                      // List(("102051", "Unicorn City"))
+
+// Option: budget y revenue; 0, vacío o menor a 1000 significa dato faltante
+def limpiarMonto(texto: String): Option[Long] =
+  limpiarEspacios(texto).toLongOption.filter(_ >= 1000)
+
+limpiarMonto(" 1350000 ")  // Some(1350000)
+limpiarMonto("0")          // None
+limpiarMonto("250")        // None
+
 ```
