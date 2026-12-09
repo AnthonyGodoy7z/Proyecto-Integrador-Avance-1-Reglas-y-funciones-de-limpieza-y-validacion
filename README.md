@@ -21,18 +21,19 @@ Ids de ejemplo verificados contra el CSV.
 | Columna | Problema | Ejemplo real (id) | Tratamiento propuesto | Función |
 |---|---|---|---|---|
 | Todas | Espacios de relleno (el `id` ocupa un campo de 100 caracteres) | 100 | `trim` en cada campo | `limpiarEspacios` |
-| id | Ids no numéricos: 7 registros partidos en 2 o 3 líneas (17 líneas en total); en la columna `id` de la segunda línea aparece una fecha | `1963-07-31`, `2012-06-12`, `1986-04-27` (registros 108869, 109516, 117680) | Rechazar con `Left` | `validarId`, `validarFila` |
+| id | Ids no numéricos (el registro quedó partido en dos líneas) | 108869, 109516, 117680 | Rechazar con `Left` | `validarId`, `validarFila` |
 | id | Ids repetidos: 78 filas duplicadas (62 ids distintos) | 102051, 103851, 104041 | Conservar la primera aparición | `eliminarDuplicados` |
-| budget / revenue | 0 o vacío = dato faltante (budget 2638 filas, revenue 2685); valores menores a 1000 sospechosos (11 en budget y 12 en revenue) | 100010, 100017; budget 250 (114922); revenue 15 (106417) | `None` si es menor a 1000 | `limpiarMonto` |
-| runtime | 0 (104 filas), vacío (9 filas completas; 16 contando las 7 líneas cortadas) y más de 300 min (10 filas) | 100287, 101352; 100490 (360), 138394 (464) | `Left` si está fuera de 1 a 300 | `validarRuntime` |
-| vote_average | 0 en 257 filas: 246 sin votos y 11 con un solo voto | 100287, 101281, 101289 (sin votos); 111570 (1 voto) | `None` si `vote_count` = 0 (las 11 filas con un voto conservan el 0.0) | `limpiarPromedioVotos` |
-| release_date | Vacía: 6 filas completas (13 contando las 7 líneas cortadas); no hay fechas con formato incorrecto | 118013, 126140, 139909 | `Try` de `LocalDate.parse` | `parsearFecha` |
-| imdb_id | Vacío (1 fila) | 118013 | Regex `tt` + 7 u 8 dígitos | `validarImdbId` |
-| original_language | Vacío (1 fila) | 144410 | `None` si no cumple `[a-z]{2}` | `limpiarIdioma` |
-| status | Texto cortado: "Post Pro" (5), "In Produ" (1); vacíos (5 filas completas; 12 contando las 7 líneas cortadas) | 106136, 138122; vacío: 103751 | Reparar al valor completo o `None` | `normalizarStatus` |
+| budget / revenue | 0 o vacío = dato faltante (budget 2638 filas, revenue 2685); valores menores a 1000 sospechosos | 100010, 100017; budget 250 (114922); revenue 15 (106417) | `None` si es menor a 1000 | `limpiarMonto` |
+| runtime | 0 (104 filas), vacío (16) y más de 300 min (10 filas) | 100287, 101352; 100490 (360), 138394 (464) | `Left` si está fuera de 1 a 300 | `validarRuntime` |
+| vote_average | 0 cuando no hay votos (257 filas) | 100287, 101281, 101289 | `None` si `vote_count` = 0 | `limpiarPromedioVotos` |
+| release_date | Vacía o con formato incorrecto (13 casos) | 118013, 124504, 139909 | `Either` con mensaje de error (usa `Try` por dentro) | `validarFecha` |
+| title | Espacios de relleno y posible valor nulo | 100 (título con relleno) | `Try`: quita el relleno y falla si es nulo | `normalizarTitulo` |
+| imdb_id | Vacío o con formato inválido | 118013 | Regex `tt` + 7 u 8 dígitos | `validarImdbId` |
+| original_language | Vacío o sin código de 2 letras | 144410 | `None` si no cumple `[a-z]{2}` | `limpiarIdioma` |
+| status | Texto cortado: "Post Pro" (5), "In Produ" (1); vacíos (12) | 106136, 138122; vacío: 103751 | Reparar al valor completo o `None` | `normalizarStatus` |
 | overview | Vacío (75 filas) y cortado: 138 filas miden exactamente 747 caracteres (156 con 740 o más) | 101352, 103301; 100272, 100830 | `Left` si está vacío o truncado | `validarOverview` |
-| genres, production_*, spoken_languages, belongs_to_collection, cast, crew, keywords | JSON cortado a mitad de objeto (29, 1, 35, 43, 73, 37, 3 y 1 filas respectivamente) y comillas simples estilo Python | 100089 (genres), 101006 (production_countries), 105833 (spoken_languages), 105077 (belongs_to_collection), 100042 (cast) | Verificar estructura completa antes de leer | `estructuraCompleta`, `extraerNombres` |
-| ratings | Una lista o un solo objeto suelto (503 filas); ausentes en las 7 líneas cortadas (0 vacíos en filas completas) | 100183, 100257, 100490 | Unificar y validar rango 0.5 a 5.0 | `normalizarRatings` |
+| genres, production_*, spoken_languages, belongs_to_collection, cast, crew, keywords | JSON cortado a mitad de objeto (29, 1, 35, 43, 73, 37, 3 y 1 filas respectivamente) y comillas simples estilo Python | 100089, 101006, 105833, 105077, 100042 | Verificar estructura completa antes de leer | `estructuraCompleta`, `extraerNombres` |
+| ratings | Una lista o un solo objeto suelto (503 filas); ratings vacíos (7) | 100183, 100257, 100490 | Unificar y validar rango 0.5 a 5.0 | `normalizarRatings` |
 
 ## 2. Funciones de limpieza y validación
 
