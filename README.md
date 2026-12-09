@@ -350,4 +350,11 @@ def extraerPersonas(json: String): Try[List[Persona]] =
 
 extraerPersonas(cast173433)  // Success(List(Persona(1156681, "Jack Beers")))
 extraerPersonas("")          // Failure(IllegalArgumentException: requirement failed: JSON vacío o cortado)
+
+// Try: quita los espacios de relleno de title; falla si el texto viene nulo
+def normalizarTitulo(texto: String): Try[String] =
+  Try(texto.trim)
+
+normalizarTitulo(tituloRelleno100)  // Success("Lock, Stock and Two Smoking Barrels")
+normalizarTitulo(null)              // Failure(NullPointerException: ...)
 ```
