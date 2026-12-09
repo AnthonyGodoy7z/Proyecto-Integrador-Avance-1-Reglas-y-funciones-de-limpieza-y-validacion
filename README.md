@@ -77,4 +77,44 @@ def validarId(id: String): Either[String, Long] = {
   else limpio.toLongOption.toRight("id demasiado grande")
 }
 
+// ---------------------------------------------------------------------------
+// R3. id repetidos: conserva solo la primera aparición de cada id
+// ---------------------------------------------------------------------------
+def eliminarDuplicados[A](filas: List[A])(idDe: A => String): List[A] =
+  filas
+    .foldLeft((List.empty[A], Set.empty[String])) { case ((acumuladas, vistos), fila) =>
+      val id = limpiarEspacios(idDe(fila))
+      if (vistos.contains(id)) (acumuladas, vistos)
+      else (fila :: acumuladas, vistos + id)
+    }
+    ._1
+    .reverse
+
+// ---------------------------------------------------------------------------
+// R4. budget / revenue: 0, vacío o menor a 1000 significa dato faltante (Option)
+// ---------------------------------------------------------------------------
+def limpiarMonto(texto: String): Option[Long] =
+  limpiarEspacios(texto).toLongOption.filter(_ >= 1000L)
+
+// ---------------------------------------------------------------------------
+// R5. runtime: 0 = faltante, y rango válido de 1 a 300 minutos (Either)
+// ---------------------------------------------------------------------------
+def validarRuntime(texto: String): Either[String, Int] =
+  limpiarEspacios(texto).toIntOption match {
+    case None                  => Left(s"runtime vacío o no numérico: '${limpiarEspacios(texto)}'")
+    case Some(0)               => Left("runtime 0 (dato faltante)")
+    case Some(m) if m < 0      => Left(s"runtime negativo: $m")
+    case Some(m) if m > 300    => Left(s"runtime fuera de rango (máx. 300): $m")
+    case Some(m)               => Right(m)
+  }
+
+// ---------------------------------------------------------------------------
+// R6. vote_average: si no hay votos, el 0 no es una calificación real (Option)
+// ---------------------------------------------------------------------------
+def limpiarPromedioVotos(promedio: String, cantidadVotos: String): Option[Double] =
+  for {
+    n <- limpiarEspacios(cantidadVotos).toIntOption if n > 0
+    p <- limpiarEspacios(promedio).toDoubleOption if p >= 0.0 && p <= 10.0
+  } yield p
+
 ```
