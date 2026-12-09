@@ -294,4 +294,17 @@ def textoOpcional(texto: String): Option[String] =
 
 textoOpcional(homepage100)    // Some("http://www.universalstudiosentertainment.com/lock-stock")
 textoOpcional(celdaVacia100)   // None
-````
+
+// Either: adult solo puede ser "True" o "False"; otro texto indica una fila desplazada
+def validarAdult(texto: String): Either[String, Boolean] =
+  limpiarEspacios(texto) match {
+    case "True"  => Right(true)
+    case "False" => Right(false)
+    case otro    => Left(s"adult inválido (columnas desplazadas): '${otro.take(30)}'")
+  }
+
+validarAdult("False")             // Right(false)
+validarAdult("True")              // Right(true)
+validarAdult(adultPartido108869)  // Left("adult inválido (columnas desplazadas): 'It turns out that Julian pulle'")
+
+```
