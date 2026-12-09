@@ -208,4 +208,20 @@ def limpiarIdioma(texto: String): Option[String] =
 limpiarIdioma("en")  // Some("en")
 limpiarIdioma("")    // None
 
+// Option: status; repara los valores cortados ("Post Pro", "In Produ") y descarta los vacíos
+def normalizarStatus(texto: String): Option[String] =
+  limpiarEspacios(texto) match {
+    case "Released"                     => Some("Released")
+    case "Rumored"                      => Some("Rumored")
+    case "Planned"                      => Some("Planned")
+    case "Canceled"                     => Some("Canceled")
+    case "Post Pro" | "Post Production" => Some("Post Production")
+    case "In Produ" | "In Production"   => Some("In Production")
+    case _                              => None
+  }
+
+normalizarStatus("Released")  // Some("Released")
+normalizarStatus("Post Pro")  // Some("Post Production")
+normalizarStatus("")          // None
+
 ```
