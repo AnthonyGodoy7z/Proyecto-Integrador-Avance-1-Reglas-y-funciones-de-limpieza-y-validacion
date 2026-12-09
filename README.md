@@ -35,3 +35,35 @@ Ids de ejemplo verificados contra el CSV.
 | vote_average | 0 en 257 filas: 246 sin votos y 11 con un solo voto | 100287, 101281, 101289 (sin votos); 111570 (1 voto) | `None` si `vote_count` = 0 (las 11 filas con un voto conservan el 0.0) | `limpiarPromedioVotos` |
 | release_date | Vacía: 6 filas completas (13 contando las 7 líneas cortadas); no hay fechas con formato incorrecto | 118013, 126140, 139909 | `Try` de `LocalDate.parse` | `parsearFecha` |
 | imdb_id | Vacío (1 fila) | 118013 | Regex `tt` + 7 u 8 dígitos | `validarImdbId` |
+| original_language | Vacío (1 fila) | 144410 | `None` si no cumple `[a-z]{2}` | `limpiarIdioma` |
+| status | Texto cortado: "Post Pro" (5), "In Produ" (1); vacíos (5 filas completas; 12 contando las 7 líneas cortadas) | 106136, 138122; vacío: 103751 | Reparar al valor completo o `None` | `normalizarStatus` |
+| overview | Vacío (75 filas) y cortado: 138 filas miden exactamente 747 caracteres (156 con 740 o más) | 101352, 103301; 100272, 100830 | `Left` si está vacío o truncado | `validarOverview` |
+| genres, production_*, spoken_languages, belongs_to_collection, cast, crew, keywords | JSON cortado a mitad de objeto (29, 1, 35, 43, 73, 37, 3 y 1 filas respectivamente) y comillas simples estilo Python | 100089 (genres), 101006 (production_countries), 105833 (spoken_languages), 105077 (belongs_to_collection), 100042 (cast) | Verificar estructura completa antes de leer | `estructuraCompleta`, `extraerNombres` |
+| ratings | Una lista o un solo objeto suelto (503 filas); ausentes en las 7 líneas cortadas (0 vacíos en filas completas) | 100183, 100257, 100490 | Unificar y validar rango 0.5 a 5.0 | `normalizarRatings` |
+
+## 2. Funciones de limpieza y validación
+
+19 funciones (más `aplanarTodas`, auxiliar), cada una para un problema distinto, todas puras: sin `println`, sin `var` y sin estado externo. Las expresiones regulares y constantes se definen dentro de cada función.
+
+| Tipo usado | Funciones |
+|---|---|
+| `Option` | `limpiarMonto`, `limpiarPromedioVotos`, `limpiarIdioma`, `normalizarStatus`, `textoOpcional` |
+| `Either` | `validarId`, `validarRuntime`, `validarImdbId`, `validarOverview`, `normalizarRatings`, `validarFila`, `validarAdult`, `aplanarRatings` |
+| `Try` | `parsearFecha`, `extraerNombres`, `extraerPersonas` |
+| Columnas JSON | `estructuraCompleta`, `extraerNombres`, `normalizarRatings`, `aplanarRatings`, `extraerPersonas` |
+
+### `ReglasLimpieza.scala`
+```scala
+import java.time.LocalDate
+import scala.util.{Failure, Success, Try}
+
+// =============================================================================
+// FUNCIONES DE LIMPIEZA Y VALIDACIÓN
+// =============================================================================
+
+// ---------------------------------------------------------------------------
+// R1. Todas las columnas: espacios de relleno
+// ---------------------------------------------------------------------------
+def limpiarEspacios(texto: String): String =
+  Option(texto).map(_.trim).getOrElse("")
+```
