@@ -329,4 +329,25 @@ aplanarRatings("110447", ratings110447)                        // Right(List(Cal
 aplanarRatings("108869", "")                                   // Left("ratings vacío o cortado")
 aplanarTodas(List(("110447", ratings110447), ("108869", "")))  // List(Calificacion(110447, 741, 4.0, 1397236262), Calificacion(110447, 45811, 3.5, 1455251735))
 
+// Try: cast y crew tienen campos nulos (profile_path None, gender 0, ...).
+// Descarta los objetos sin id y usa "desconocido" si falta el nombre.
+case class Persona(id: Long, nombre: String)
+
+def extraerPersonas(json: String): Try[List[Persona]] =
+  Try {
+    require(estructuraCompleta(json), "JSON vacío o cortado")
+    val idRx     = """'id':\s*(\d+)""".r
+    val nombreRx = """'name':\s*(?:'([^']*)'|"([^"]*)")""".r
+    """\{[^{}]*\}""".r.findAllIn(json).toList.flatMap { objeto =>
+      idRx.findFirstMatchIn(objeto).map { m =>
+        val nombre = nombreRx.findFirstMatchIn(objeto)
+          .flatMap(n => Option(n.group(1)).orElse(Option(n.group(2))))
+          .filter(_.nonEmpty).getOrElse("desconocido")
+        Persona(m.group(1).toLong, nombre)
+      }
+    }
+  }
+
+extraerPersonas(cast173433)  // Success(List(Persona(1156681, "Jack Beers")))
+extraerPersonas("")          // Failure(IllegalArgumentException: requirement failed: JSON vacío o cortado)
 ```
