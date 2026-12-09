@@ -358,3 +358,14 @@ def normalizarTitulo(texto: String): Try[String] =
 normalizarTitulo(tituloRelleno100)  // Success("Lock, Stock and Two Smoking Barrels")
 normalizarTitulo(null)              // Failure(NullPointerException: ...)
 ```
+
+## 4. Cómo ejecutarlo
+
+En IntelliJ IDEA:
+
+1. Crear un proyecto Scala con sbt y configurar `scalaVersion := "3.3.8"` y `sbt.version=1.12.15`.
+2. Crear el archivo `PruebasReglas.sc` dentro del proyecto.
+3. Pegar las funciones y los datos reales definidos en la sección anterior.
+4. Ejecutar el worksheet con el botón de IntelliJ.
+
+Los resultados aparecen a la derecha de cada línea. Las entradas válidas e inválidas deben mostrar los valores `Right`, `Left`, `Some`, `None`, `Success` o `Failure` descritos en los comentarios.
