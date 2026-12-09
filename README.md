@@ -52,7 +52,7 @@ Ids de ejemplo verificados contra el CSV.
 | `Try` | `parsearFecha`, `extraerNombres`, `extraerPersonas` |
 | Columnas JSON | `estructuraCompleta`, `extraerNombres`, `normalizarRatings`, `aplanarRatings`, `extraerPersonas` |
 
-### `ReglasLimpieza.scala`
+### Reglas de limpieza
 ```scala
 import java.time.LocalDate
 import scala.util.{Failure, Success, Try}
