@@ -224,4 +224,17 @@ normalizarStatus("Released")  // Some("Released")
 normalizarStatus("Post Pro")  // Some("Post Production")
 normalizarStatus("")          // None
 
+// Either: overview no puede estar vacío ni cortado (747 caracteres sin cierre de frase)
+def validarOverview(texto: String): Either[String, String] = {
+  val overview = limpiarEspacios(texto)
+  val terminaBien = overview.lastOption.exists(c => ".!?\"')…”’".contains(c))
+  if (overview.isEmpty) Left("overview vacío")
+  else if (overview.length >= 747 && !terminaBien) Left("overview truncado")
+  else Right(overview)
+}
+
+validarOverview(overview100)            // Right("A card sharp and his unwillingly-enlisted friends need to make a...)
+validarOverview("")                     // Left("overview vacío")
+validarOverview(overviewCortado100272)  // Left("overview truncado")
+
 ```
