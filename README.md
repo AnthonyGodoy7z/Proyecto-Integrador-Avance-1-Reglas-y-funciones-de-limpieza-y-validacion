@@ -262,4 +262,18 @@ extraerNombres(generos100)            // Success(List("Comedy", "Crime"))
 extraerNombres("[]")                 // Success(List())
 extraerNombres(idiomasCortado105833)  // Failure(IllegalArgumentException: requirement failed: JSON vacío o cortado)
 
+// Either: ratings puede venir como lista o como un solo objeto; devuelve las
+// calificaciones y exige que estén entre 0.5 y 5.0
+def normalizarRatings(json: String): Either[String, List[Double]] =
+  if (!estructuraCompleta(json)) Left("ratings vacío o cortado")
+  else {
+    val notas = "\"rating\"\\s*:\\s*([0-9.]+)".r.findAllMatchIn(json).map(_.group(1).toDouble).toList
+    Either.cond(notas.nonEmpty && notas.forall(n => n >= 0.5 && n <= 5.0), notas,
+      "ratings sin datos o fuera de rango (0.5 a 5.0)")
+  }
+
+normalizarRatings(ratings110447)        // Right(List(4.0, 3.5))
+normalizarRatings(ratingsObjeto100183)  // Right(List(3.0))
+normalizarRatings("")                   // Left("ratings vacío o cortado")
+
 ```
