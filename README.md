@@ -181,4 +181,15 @@ def limpiarPromedioVotos(promedio: String, votos: String): Option[Double] =
 limpiarPromedioVotos("7.5", "1671")  // Some(7.5)
 limpiarPromedioVotos("0", "0")       // None
 
+// Either: valida release_date (yyyy-MM-dd) y conserva el mensaje de error.
+// Usa Try por dentro para atrapar la excepción de LocalDate.parse.
+def validarFecha(texto: String): Either[String, LocalDate] =
+  Try(LocalDate.parse(limpiarEspacios(texto))).toEither.left
+    .map(_ => s"Fecha inválida: '${limpiarEspacios(texto)}'")
+    .filterOrElse(_.getYear >= 1888, s"Fecha inválida (año anterior a 1888): '${limpiarEspacios(texto)}'")
+
+validarFecha("1998-03-05")  // Right(1998-03-05)
+validarFecha("05/03/1998")  // Left("Fecha inválida: '05/03/1998'")
+validarFecha("")            // Left("Fecha inválida: ''")
+
 ```
