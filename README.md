@@ -237,4 +237,29 @@ validarOverview(overview100)            // Right("A card sharp and his unwilling
 validarOverview("")                     // Left("overview vacío")
 validarOverview(overviewCortado100272)  // Left("overview truncado")
 
+// Columnas JSON: la estructura está completa si [ ] y { } están balanceados.
+// Un JSON cortado a mitad de objeto deja un corchete o llave sin cerrar.
+def estructuraCompleta(texto: String): Boolean = {
+  val json = limpiarEspacios(texto)
+  json.nonEmpty &&
+    json.count(_ == '[') == json.count(_ == ']') &&
+    json.count(_ == '{') == json.count(_ == '}')
+}
+
+estructuraCompleta(generos100)            // true
+estructuraCompleta(generosCortado100089)  // false
+
+// Try: extrae los "name" de una columna JSON (genres, spoken_languages, ...).
+// Falla si el JSON está vacío o cortado.
+def extraerNombres(json: String): Try[List[String]] =
+  Try {
+    require(estructuraCompleta(json), "JSON vacío o cortado")
+    val nombre = """['"]name['"]\s*:\s*(?:'([^']*)'|"([^"]*)")""".r
+    nombre.findAllMatchIn(json).map(m => Option(m.group(1)).getOrElse(m.group(2))).toList
+  }
+
+extraerNombres(generos100)            // Success(List("Comedy", "Crime"))
+extraerNombres("[]")                 // Success(List())
+extraerNombres(idiomasCortado105833)  // Failure(IllegalArgumentException: requirement failed: JSON vacío o cortado)
+
 ```
