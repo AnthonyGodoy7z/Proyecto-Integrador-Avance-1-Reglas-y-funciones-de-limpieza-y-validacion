@@ -43,14 +43,16 @@ Ids de ejemplo verificados contra el CSV.
 
 ## 2. Funciones de limpieza y validación
 
-19 funciones (más `aplanarTodas`, auxiliar), cada una para un problema distinto, todas puras: sin `println`, sin `var` y sin estado externo. Las expresiones regulares y constantes se definen dentro de cada función.
+20 funciones (más `aplanarTodas`, auxiliar), cada una para un problema distinto, todas puras: sin `println`, sin `var` y sin estado externo. El estilo sigue el ejemplo del profesor: un comentario con el tipo usado (`Option`, `Either` o `Try`), la función corta y, justo debajo, ejemplos con su resultado.
 
 | Tipo usado | Funciones |
 |---|---|
-| `Option` | `limpiarMonto`, `limpiarPromedioVotos`, `limpiarIdioma`, `normalizarStatus`, `textoOpcional` |
-| `Either` | `validarId`, `validarRuntime`, `validarImdbId`, `validarOverview`, `normalizarRatings`, `validarFila`, `validarAdult`, `aplanarRatings` |
-| `Try` | `parsearFecha`, `extraerNombres`, `extraerPersonas` |
+| `Option` | `limpiarEspacios`, `limpiarMonto`, `limpiarPromedioVotos`, `limpiarIdioma`, `normalizarStatus`, `textoOpcional` |
+| `Either` | `validarId`, `validarRuntime`, `validarFecha`, `validarImdbId`, `validarOverview`, `normalizarRatings`, `validarFila`, `validarAdult`, `aplanarRatings` |
+| `Try` | `normalizarTitulo`, `extraerNombres`, `extraerPersonas` |
 | Columnas JSON | `estructuraCompleta`, `extraerNombres`, `normalizarRatings`, `aplanarRatings`, `extraerPersonas` |
+| `flatMap` | `aplanarTodas` |
+| Colecciones | `eliminarDuplicados` (`distinctBy`) |
 
 ## 3. Pruebas
 
