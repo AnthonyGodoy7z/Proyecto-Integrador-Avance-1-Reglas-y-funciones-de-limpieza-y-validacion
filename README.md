@@ -11,3 +11,26 @@ Proyecto integrador de Programación Funcional y Reactiva, trabaja con el datase
 | Anthony Godoy | AnthonyGodoy7z | Armador de parte del codigo y estructura del github |
 | Luis Castillo | luiscasti132 | Lider del grupo supervisando que todo funcione |
 | Bryan Tacuri | BryanSandia | Armador de parte del codigo y estructura del github |
+
+## 3. Estructura del repositorio
+
+```text
+proyecto-integrador/
+├── data/
+│   └── muestra_pi_movies.csv      (16 filas reales usadas en la colección de prueba)
+├── documentacion/
+│   └── avance1.md                 (documentación del Avance 1)
+├── src/main/scala/
+│   ├── models/Modelos.scala       (case class: Calificacion, Persona, Fila, ResultadoRegla)
+│   ├── utils/
+│   │   ├── Validaciones.scala     (las 10 reglas de limpieza y validación, puras)
+│   │   └── Resumen.scala          (funciones de orden superior para aplicar las reglas)
+│   └── pruebas/
+│       ├── PruebasReglas.sc       (El worksheet cada regla con una entrada válida y una inválida)
+│       ├── ColeccionPrueba.scala  (colección de prueba con registros reales)
+│       └── Aplicacion.scala       (programa principal de la Parte 2)
+├── build.sbt
+└── README.md
+```
+
+El archivo de `pi_movies_complete.csv` no se puede subir por el tamaño que tiene
