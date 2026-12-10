@@ -34,3 +34,10 @@ proyecto-integrador/
 ```
 
 El archivo de `pi_movies_complete.csv` no se puede subir por el tamaño que tiene
+
+## 4. Cómo ejecutar
+
+Requisitos: JDK Temurin, sbt 1.12.15 y Scala 3.3.8 (se descarga con sbt).
+
+- **Programa (aplicación de las reglas a la colección de prueba):** desde la raíz del proyecto, `sbt run`.
+- **Pruebas de las reglas:** abrir `src/main/scala/pruebas/PruebasReglas.sc` en IntelliJ IDEA, seleccionar el módulo del proyecto en la barra del worksheet y ejecutarlo. El resultado de cada llamada aparece a la derecha y debe coincidir con el comentario de la misma línea.
