@@ -41,59 +41,59 @@ Ids de ejemplo verificados contra el CSV.
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| budget, revenue | Entero mayor o igual a 1000; 0, vacío o menor a 1000 significa dato faltante | Dato faltante (0 en 2,638 filas de budget y 2,685 de revenue) y valores absurdos | **Option**: el 0 no es un error sino un dato que falta: solo hay valor (Some) o no lo hay (None) | [`Validaciones.scala` L16–L18](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L16-L18) | None: se guarda como NULL (el 0 no se trata como valor válido) |
+| budget, revenue | Entero mayor o igual a 1000; 0, vacío o menor a 1000 significa dato faltante | Dato faltante (0 en 2,638 filas de budget y 2,685 de revenue) y valores absurdos | **Option**: el 0 no es un error sino un dato que falta: solo hay valor (Some) o no lo hay (None) | [`Validaciones.scala` L16–L18](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L16-L18) | None: se guarda como NULL (el 0 no se trata como valor válido) |
 
 #### `normalizarTitulo`
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| title | Sin espacios de relleno y no nulo | Espacios de relleno (todas las filas) y texto nulo | **Try**: trim lanza una excepción si el texto es null; Try la atrapa y devuelve Failure sin que el programa se caiga | [`Validaciones.scala` L20–L22](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L20-L22) | Success: título limpio; Failure: descartar o registrar la fila |
+| title | Sin espacios de relleno y no nulo | Espacios de relleno (todas las filas) y texto nulo | **Try**: trim lanza una excepción si el texto es null; Try la atrapa y devuelve Failure sin que el programa se caiga | [`Validaciones.scala` L20–L22](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L20-L22) | Success: título limpio; Failure: descartar o registrar la fila |
 
 #### `textoOpcional`
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| belongs_to_collection, homepage, tagline | "", "[]" y "None" significan sin dato | Vacíos masivos: 3,085 (88.2%), 2,941 (84.1%) y 1,885 (53.9%) | **Option**: el vacío no es un error: el dato es opcional y solo importa si hay valor o no | [`Validaciones.scala` L24–L26](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L24-L26) | None: se guarda como NULL y la fila no se descarta |
+| belongs_to_collection, homepage, tagline | "", "[]" y "None" significan sin dato | Vacíos masivos: 3,085 (88.2%), 2,941 (84.1%) y 1,885 (53.9%) | **Option**: el vacío no es un error: el dato es opcional y solo importa si hay valor o no | [`Validaciones.scala` L24–L26](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L24-L26) | None: se guarda como NULL y la fila no se descarta |
 
 #### `normalizarStatus`
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| status | Released, Rumored, Planned, Canceled, Post Production o In Production | Texto cortado ("Post Pro", "In Produ") y vacíos (12) | **Option**: si el valor no se puede reparar no hay valor; no hace falta un mensaje de error | [`Validaciones.scala` L28–L38](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L28-L38) | Corregir al valor completo; vacío: NULL |
+| status | Released, Rumored, Planned, Canceled, Post Production o In Production | Texto cortado ("Post Pro", "In Produ") y vacíos (12) | **Option**: si el valor no se puede reparar no hay valor; no hace falta un mensaje de error | [`Validaciones.scala` L28–L38](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L28-L38) | Corregir al valor completo; vacío: NULL |
 
 #### `validarAdult`
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| adult | Solo "True" o "False" | Desplazamiento de columnas: texto de otra columna dentro de adult (10 filas) | **Either**: se necesita el motivo para registrar la fila corrupta en un log | [`Validaciones.scala` L40–L46](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L40-L46) | Left: descartar la fila y registrarla |
+| adult | Solo "True" o "False" | Desplazamiento de columnas: texto de otra columna dentro de adult (10 filas) | **Either**: se necesita el motivo para registrar la fila corrupta en un log | [`Validaciones.scala` L40–L46](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L40-L46) | Left: descartar la fila y registrarla |
 
 #### `eliminarDuplicados`
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| id | Cada id aparece una sola vez | Ids repetidos (78 filas duplicadas, 62 ids distintos) | **Ninguno (List con distinctBy)**: no hay error posible: solo se descartan las repetidas | [`Validaciones.scala` L48–L50](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L48-L50) | Conservar la primera aparición |
+| id | Cada id aparece una sola vez | Ids repetidos (78 filas duplicadas, 62 ids distintos) | **Ninguno (List con distinctBy)**: no hay error posible: solo se descartan las repetidas | [`Validaciones.scala` L48–L50](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L48-L50) | Conservar la primera aparición |
 
 #### `estructuraCompleta`
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| genres, production_*, spoken_languages, belongs_to_collection, cast, crew, ratings (JSON) | Cantidad de [ igual a ] y de { igual a } | JSON cortado a mitad de objeto (por ejemplo 29 filas en genres, 43 en spoken_languages, 37 en cast) | **Boolean (columnas JSON)**: solo responde sí o no; las reglas de JSON la usan para decidir si leen la columna | [`Validaciones.scala` L52–L59](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L52-L59) | Si es false no se lee el JSON |
+| genres, production_*, spoken_languages, belongs_to_collection, cast, crew, ratings (JSON) | Cantidad de [ igual a ] y de { igual a } | JSON cortado a mitad de objeto (por ejemplo 29 filas en genres, 43 en spoken_languages, 37 en cast) | **Boolean (columnas JSON)**: solo responde sí o no; las reglas de JSON la usan para decidir si leen la columna | [`Validaciones.scala` L52–L59](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L52-L59) | Si es false no se lee el JSON |
 
 #### `aplanarRatings`
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| ratings (JSON) | Cada objeto del JSON se convierte en una fila (Calificacion) | Viola la 1FN: 3,480 filas con N calificaciones anidadas; JSON vacío o cortado | **Either**: puede fallar (id inválido o JSON cortado) y se quiere conservar el motivo | [`Validaciones.scala` L61–L70](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L61-L70) | Right: N filas de calificaciones; Left: registrar |
+| ratings (JSON) | Cada objeto del JSON se convierte en una fila (Calificacion) | Viola la 1FN: 3,480 filas con N calificaciones anidadas; JSON vacío o cortado | **Either**: puede fallar (id inválido o JSON cortado) y se quiere conservar el motivo | [`Validaciones.scala` L61–L70](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L61-L70) | Right: N filas de calificaciones; Left: registrar |
 
 #### `extraerPersonas`
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| cast, crew (JSON) | Cada objeto debe tener id válido; si falta el nombre se usa "desconocido" | Campos nulos anidados (profile_path None, gender 0) y JSON vacío o cortado | **Try**: un JSON vacío o cortado lanza una excepción (require); Try la convierte en Failure | [`Validaciones.scala` L72–L88](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L72-L88) | Descartar objetos sin id; "desconocido" si falta el nombre |
+| cast, crew (JSON) | Cada objeto debe tener id válido; si falta el nombre se usa "desconocido" | Campos nulos anidados (profile_path None, gender 0) y JSON vacío o cortado | **Try**: un JSON vacío o cortado lanza una excepción (require); Try la convierte en Failure | [`Validaciones.scala` L72–L88](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L72-L88) | Descartar objetos sin id; "desconocido" si falta el nombre |
 
 ## 3. Pruebas de las reglas
 
-Cada función se probó con una entrada válida y una inválida tomadas del CSV, en el worksheet [`pruebas/PruebasReglas.sc` L28–L71](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/pruebas/PruebasReglas.sc#L28-L71). Los resultados de abajo se copiaron de la ejecución.
+Cada función se probó con una entrada válida y una inválida tomadas del CSV, en el worksheet [`pruebas/PruebasReglas.sc` L28–L71](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/pruebas/PruebasReglas.sc#L28-L71). Los resultados de abajo se copiaron de la ejecución.
 
 | Función | Entrada | Tipo | Resultado |
 |---|---|---|---|
@@ -126,7 +126,7 @@ Significado de los valores del worksheet: `tituloRelleno100` = título del id 10
 
 ## 4. Colección de prueba
 
-16 registros copiados de `pi_movies_complete.csv`: 5 correctos o casi correctos y 11 con los problemas de calidad encontrados. Están en el código ([`ColeccionPrueba.scala` L1–L219](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/pruebas/ColeccionPrueba.scala#L1-L219)) y también en `data/muestra_pi_movies.csv` (la muestra, sin el CSV completo). El título se copia con su relleno de espacios original.
+16 registros copiados de `pi_movies_complete.csv`: 5 correctos o casi correctos y 11 con los problemas de calidad encontrados. Están en el código ([`ColeccionPrueba.scala` L1–L219](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/pruebas/ColeccionPrueba.scala#L1-L219)) y también en `data/muestra_pi_movies.csv` (la muestra, sin el CSV completo). El título se copia con su relleno de espacios original.
 
 | Id | Título | Qué incluye |
 |---|---|---|
@@ -152,16 +152,16 @@ La aplicación está en `pruebas/Aplicacion.scala` (se ejecuta con `sbt run`) y 
 
 | Función de orden superior | Tipo de función | Para qué sirve | Código |
 |---|---|---|---|
-| `partition` dentro de `evaluar` | nombrada (`evaluar`) | separa la colección en filas válidas e inválidas según una regla y cuenta cada grupo | [`Resumen.scala` L10–L15](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Resumen.scala#L10-L15) |
-| `filterNot` + `map` dentro de `idsInvalidos` | nombrada (`idsInvalidos`) | obtiene los ids de las filas que no cumplen una regla | [`Resumen.scala` L17–L19](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Resumen.scala#L17-L19) |
-| `foldLeft` dentro de `totales` | nombrada (`totales`) | suma los válidos y los inválidos de todas las reglas en un solo resultado | [`Resumen.scala` L21–L26](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Resumen.scala#L21-L26) |
-| `map` sobre `reglas` | anónima (`{ case (nombre, regla) => ... }`) | aplica `evaluar` a cada regla y obtiene un `ResultadoRegla` por regla | [`Aplicacion.scala` L38–L39](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/pruebas/Aplicacion.scala#L38-L39) |
-| funciones `f => ...` de la lista `reglas` | anónimas | cada una es una regla `Fila => Boolean` que llama a una función de `Validaciones` | [`Aplicacion.scala` L24–L35](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/pruebas/Aplicacion.scala#L24-L35) |
-| `fechaValida` y `statusValido` | nombradas | las mismas reglas escritas como funciones con nombre, para comparar con las anónimas | [`Aplicacion.scala` L13–L14](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/pruebas/Aplicacion.scala#L13-L14) |
-| `formatear` + `map` + `foreach` | nombrada + `foreach` | da formato a cada línea de la tabla y la imprime | [`Aplicacion.scala` L17–L18](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/pruebas/Aplicacion.scala#L17-L18) |
-| `filter` + `map` + `foreach` | anónimas | muestra solo las reglas que tienen ids inválidos | [`Aplicacion.scala` L57–L61](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/pruebas/Aplicacion.scala#L57-L61) |
-| `flatMap` | anónima | convierte 1 fila con N calificaciones o personas en N elementos (1FN) | [`Aplicacion.scala` L64–L65](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/pruebas/Aplicacion.scala#L64-L65) |
-| `filter` + `map` | nombrada (`fechaValida`) + anónima | títulos limpios de las filas con fecha válida | [`Aplicacion.scala` L70](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/pruebas/Aplicacion.scala#L70-L70) |
+| `partition` dentro de `evaluar` | nombrada (`evaluar`) | separa la colección en filas válidas e inválidas según una regla y cuenta cada grupo | [`Resumen.scala` L10–L15](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Resumen.scala#L10-L15) |
+| `filterNot` + `map` dentro de `idsInvalidos` | nombrada (`idsInvalidos`) | obtiene los ids de las filas que no cumplen una regla | [`Resumen.scala` L17–L19](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Resumen.scala#L17-L19) |
+| `foldLeft` dentro de `totales` | nombrada (`totales`) | suma los válidos y los inválidos de todas las reglas en un solo resultado | [`Resumen.scala` L21–L26](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Resumen.scala#L21-L26) |
+| `map` sobre `reglas` | anónima (`{ case (nombre, regla) => ... }`) | aplica `evaluar` a cada regla y obtiene un `ResultadoRegla` por regla | [`Aplicacion.scala` L38–L39](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/pruebas/Aplicacion.scala#L38-L39) |
+| funciones `f => ...` de la lista `reglas` | anónimas | cada una es una regla `Fila => Boolean` que llama a una función de `Validaciones` | [`Aplicacion.scala` L24–L35](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/pruebas/Aplicacion.scala#L24-L35) |
+| `fechaValida` y `statusValido` | nombradas | las mismas reglas escritas como funciones con nombre, para comparar con las anónimas | [`Aplicacion.scala` L13–L14](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/pruebas/Aplicacion.scala#L13-L14) |
+| `formatear` + `map` + `foreach` | nombrada + `foreach` | da formato a cada línea de la tabla y la imprime | [`Aplicacion.scala` L17–L18](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/pruebas/Aplicacion.scala#L17-L18) |
+| `filter` + `map` + `foreach` | anónimas | muestra solo las reglas que tienen ids inválidos | [`Aplicacion.scala` L57–L61](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/pruebas/Aplicacion.scala#L57-L61) |
+| `flatMap` | anónima | convierte 1 fila con N calificaciones o personas en N elementos (1FN) | [`Aplicacion.scala` L64–L65](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/pruebas/Aplicacion.scala#L64-L65) |
+| `filter` + `map` | nombrada (`fechaValida`) + anónima | títulos limpios de las filas con fecha válida | [`Aplicacion.scala` L70](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/pruebas/Aplicacion.scala#L70-L70) |
 
 No se usa ningún `for` ni `while`. Los `println` están solo en `pruebas/Aplicacion.scala`, nunca dentro de las reglas.
 
