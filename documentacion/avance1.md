@@ -1,7 +1,5 @@
 # Avance 1 – Reglas y funciones de limpieza y validación (PFR-01 y PFR-02)
 
-Dataset: `pi_movies_complete.csv` (separador `;`, 28 columnas, 3497 registros). Lenguaje: Scala 3.3.x. Los enlaces a código usan el formato `.../blob/<COMMIT>/...#L18-L32`.
-
 ## 1. Problemas de calidad del dataset
 
 ### 1.1 Problemas identificados por el equipo
