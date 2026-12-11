@@ -16,24 +16,16 @@ Las cifras se contrastaron con el CSV y coinciden (en el problema 5, las filas c
 
 ### 1.2 Problemas adicionales encontrados al revisar el dataset
 
-Ids de ejemplo verificados contra el CSV. Los problemas con "—" están identificados y documentados, pero no tienen una función programada (la Parte 1 pide un mínimo de 10 funciones y se eligieron las que cubren el ejemplo del profesor y los cinco problemas de BD-03).
+Ids de ejemplo verificados contra el CSV.
 
 | Columna | Problema | Ejemplo real (id) | Tratamiento propuesto | Función |
 |---|---|---|---|---|
-|  Todas | Espacios de relleno (el `id` ocupa un campo de 100 caracteres) | 100 | `trim` en cada campo | — |
-|  id | Ids no numéricos (el registro quedó partido en dos líneas) | 108869, 109516, 117680 | Rechazar con `Left` | — |
 |  id | Ids repetidos: 78 filas duplicadas (62 ids distintos) | 102051, 103851, 104041 | Conservar la primera aparición | `eliminarDuplicados` |
 |  budget / revenue | 0 o vacío = dato faltante (budget 2638 filas, revenue 2685); valores menores a 1000 sospechosos | 100010, 100017; budget 250 (114922); revenue 15 (106417) | `None` si es menor a 1000 | `limpiarMonto` |
-|  runtime | 0 (104 filas), vacío (16) y más de 300 min (10 filas) | 100287, 101352; 100490 (360), 138394 (464) | `Left` si está fuera de 1 a 300 | — |
-|  vote_average | 0 cuando no hay votos (257 filas) | 100287, 101281, 101289 | `None` si `vote_count` = 0 | — |
 |  release_date | Vacía o con formato incorrecto (13 casos) | 118013, 124504, 139909 | `Either` con mensaje de error (usa `Try` por dentro) | `validarFecha` |
 |  title | Espacios de relleno y posible valor nulo | 100 (título con relleno) | `Try`: quita el relleno y falla si es nulo | `normalizarTitulo` |
-|  imdb_id | Vacío o con formato inválido | 118013 | Regex `tt` + 7 u 8 dígitos | — |
-|  original_language | Vacío o sin código de 2 letras | 144410 | `None` si no cumple `[a-z]{2}` | — |
 |  status | Texto cortado: "Post Pro" (5), "In Produ" (1); vacíos (12) | 106136, 138122; vacío: 103751 | Reparar al valor completo o `None` | `normalizarStatus` |
-|  overview | Vacío (75 filas) y cortado: 138 filas miden exactamente 747 caracteres (156 con 740 o más) | 101352, 103301; 100272, 100830 | `Left` si está vacío o truncado | — |
 |  genres, production_*, spoken_languages, belongs_to_collection, cast, crew, keywords | JSON cortado a mitad de objeto (29, 1, 35, 43, 73, 37, 3 y 1 filas respectivamente) y comillas simples estilo Python | 100089, 101006, 105833, 105077, 100042 | Verificar estructura completa antes de leer | `estructuraCompleta` |
-|  ratings | Una lista o un solo objeto suelto (503 filas); ratings vacíos (7) | 100183, 100257, 100490 | Unificar y validar rango 0.5 a 5.0 | — |
 
 ## 2. Reglas de limpieza y validación
 
@@ -228,4 +220,3 @@ Personas extraídas de cast: 38
 
 Títulos de filas con fecha válida: Esa ja Vesa – auringonlaskun ratsastajat | Orange Love | Kuningas Litmanen ...
 ```
-
