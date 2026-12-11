@@ -35,7 +35,7 @@ Ids de ejemplo verificados contra el CSV.
 
 | Columna | Regla | Tipo de error | Tipo usado y por qué | Función | Tratamiento |
 |---|---|---|---|---|---|
-| release_date | Formato yyyy-MM-dd y fecha real | Formato incorrecto o vacío (13 casos) | **Either**: conserva el mensaje del error para saber por qué se descarta la fila (Left) | [`Validaciones.scala` L12–L14](https://github.com/<ORGANIZACION>/<REPOSITORIO>/blob/<COMMIT>/src/main/scala/utils/Validaciones.scala#L12-L14) | Left: la fecha queda como NULL y se registra el motivo |
+| release_date | Formato yyyy-MM-dd y fecha real | Formato incorrecto o vacío (13 casos) | **Either**: conserva el mensaje del error para saber por qué se descarta la fila (Left) | [`Validaciones.scala` L12–L14](https://github.com/AnthonyGodoy7z/Proyecto-Integrador-Avance-1-Reglas-y-funciones-de-limpieza-y-validacion/blob/main/src/main/scala/utils/Validaciones.scala#L12-L14) | Left: la fecha queda como NULL y se registra el motivo |
 
 #### `limpiarMonto`
 
